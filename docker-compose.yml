@@ -1,0 +1,42 @@
+version: '3.8'
+
+services:
+  # Your Node.js application
+  app:
+    build: 
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "5000:5000"
+    environment:
+      - NODE_ENV=production
+      - PORT=5000
+      - MONGODB_URI=mongodb://mongo:27017/cosmic-commander
+      - JWT_SECRET=cosmic-commander-elite-secret-key-2024
+      - SESSION_SECRET=cosmic-session-secret-key-2024
+    depends_on:
+      - mongo
+    restart: unless-stopped
+    networks:
+      - app-network
+
+  # MongoDB database
+  mongo:
+    image: mongo:7.0
+    restart: unless-stopped
+    ports:
+      - "27017:27017"
+    environment:
+      MONGO_INITDB_DATABASE: cosmic-commander
+    volumes:
+      - mongo_data:/data/db
+    networks:
+      - app-network
+    command: mongod --quiet
+
+volumes:
+  mongo_data:
+
+networks:
+  app-network:
+    driver: bridge
